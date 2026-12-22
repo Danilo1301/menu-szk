@@ -23,6 +23,7 @@
 #include "../utils/effects.h"
 
 #include "../utils/drawUtils.h"
+#include "cellphoneLayout.h"
 #include "mod/logger.h"
 #include <string>
 
@@ -149,7 +150,7 @@ void Cellphone::UpdatePage()
 
         item->UpdateTransformFromRoot();
 
-        auto currentSize = item->GetCurrentSize();
+        auto currentSize = item->GetCurrentLogicalSize();
 
         item->style.left = "0px";
         item->style.top = std::to_string((i - start) * currentSize.y) + "px";
@@ -219,14 +220,13 @@ void Cellphone::FadeIn()
 {
     auto baseResolution = DrawUtils::GetBaseResolution();
 
-    const CVector2D screenCenter = CVector2D(baseResolution.width / 2.0f, baseResolution.height / 2.0f);
     const CVector2D screenBottom = CVector2D(baseResolution.width / 2.0f, baseResolution.height);
 
     const CVector2D startPosition = screenBottom;
-    const CVector2D endPosition = screenCenter;
+    const CVector2D endPosition = CellphoneLayout::Center(baseResolution.width, baseResolution.height);
 
     const CVector2D startScale(0, 0);
-    const CVector2D endScale(1, 1);
+    const CVector2D endScale(CellphoneLayout::Scale(), CellphoneLayout::Scale());
 
     const float startOpacity = 0.0f;
     const float endOpacity = 1.0f;
@@ -238,7 +238,8 @@ void Cellphone::FadeIn()
 
     PlayFadeIn();
 
-    const auto onComplete = [this]() {};
+    _animating = true;
+    const auto onComplete = [this]() { _animating = false; };
 
     Ease_Simple(_container, startPosition, endPosition, startScale, endScale, startOpacity, endOpacity, duration, onComplete);
 }
@@ -254,13 +255,12 @@ void Cellphone::FadeOut()
 
     auto baseResolution = DrawUtils::GetBaseResolution();
 
-    const CVector2D screenCenter = CVector2D(baseResolution.width / 2.0f, baseResolution.height / 2.0f);
     const CVector2D screenBottom = CVector2D(baseResolution.width / 2.0f, baseResolution.height);
 
     const CVector2D startPosition = _container->GetCenterPosition();
     const CVector2D endPosition = screenBottom;
 
-    const CVector2D startScale(1, 1);
+    const CVector2D startScale = _container->style.scale;
     const CVector2D endScale(0, 0);
 
     const float startOpacity = 1.0f;
@@ -268,7 +268,28 @@ void Cellphone::FadeOut()
 
     const int duration = 600;
 
-    const auto onComplete = [this]() { SetVisible(false); };
+    _animating = true;
+    const auto onComplete = [this]()
+    {
+        _animating = false;
+        SetVisible(false);
+    };
 
     Ease_Simple(_container, startPosition, endPosition, startScale, endScale, startOpacity, endOpacity, duration, onComplete);
+}
+
+void Cellphone::ApplyUserLayout()
+{
+    if (!_container->visible || _animating) return;
+
+    auto baseResolution = DrawUtils::GetBaseResolution();
+
+    const CVector2D center = CellphoneLayout::Center(baseResolution.width, baseResolution.height);
+    const float scale = CellphoneLayout::Scale();
+
+    _container->style.left = std::to_string(center.x) + "px";
+    _container->style.top = std::to_string(center.y) + "px";
+    _container->style.right = "auto";
+    _container->style.bottom = "auto";
+    _container->style.scale = CVector2D(scale, scale);
 }

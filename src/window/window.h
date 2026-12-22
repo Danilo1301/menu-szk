@@ -28,6 +28,34 @@ private:
 
     int currentPage = 0;
 
+    // aparencia do subtitulo como veio do menu.json (o modo "titulo na area preta" muda e depois restaura)
+    float _subTitleHeight = 0.0f;
+    IFontStyle _subTitleFont;
+    HorizontalAlign _subTitleAlign = HorizontalAlign::Left;
+    float _subTitleOffsetX = 0.0f;
+
+    // aplica o modo do titulo (TitleBar) na aba azul, na parte preta e no inicio dos itens
+    void ApplyTitleBarMode();
+
+    // tamanho na tela e triangulo de redimensionar (windowResize.cpp)
+    Container* _resizeHandle = nullptr;
+    bool _introDone = false;   // a animacao de abertura terminou
+    bool _closing = false;
+    bool _resizing = false;
+    bool _applyScaleWhenReleased = false;
+    CVector2D _resizeTopLeft = CVector2D(0, 0);
+    CVector2D _resizeGrab = CVector2D(0, 0);
+    float _contentHeight = 0.0f;   // altura sem a linha do triangulo, antes da escala
+
+    void CreateResizeHandle();
+    void UpdateResizeHandle();
+    void ProcessResize();
+    void EndResize();
+    CVector2D GetLogicalSize();
+    CVector2D GetScreenTopLeft();
+    float GetScreenHeightFor(float scaleY);
+    void SetScaleKeepingTopLeft(float scaleX, float scaleY, const CVector2D& topLeft, bool keepOnScreen);
+
 public:
     Window();
     ~Window();
@@ -53,6 +81,11 @@ public:
     void UpdateMenuTransform();
 
     bool NavigatePage(int add);
+
+    // muda a escala (1.0 = padrao) sem mover o canto superior esquerdo
+    void ApplyScale(float scaleX, float scaleY);
+    // aplica o tamanho salvo quando nao houver mais dedo na tela
+    void ApplyScaleWhenReleased() { _applyScaleWhenReleased = true; }
 
     void Close_Internal();
 

@@ -51,6 +51,12 @@ private:
 public:
     bool isTitle = false;   // desenha o texto com a fonte dos titulos
 
+    // toque so na metade inferior direita (triangulo de redimensionar)
+    bool hitLowerRightTriangle = false;
+
+    // janelas do menu: o arrasto respeita a opcao "manter na tela"
+    bool isMenuWindow = false;
+
     Container(std::string tag);
     ~Container();
 
@@ -94,6 +100,8 @@ public:
     CVector2D GetCenterPosition();
     CVector2D GetRelativePosition();
     CVector2D GetCurrentSize();
+    // tamanho antes da escala: e nele que left/top/width/height valem
+    CVector2D GetCurrentLogicalSize();
     CVector2D LocalToOther(const CVector2D& position, Container* other);
 
     bool ContainsBlockedInput(const CVector2D& position);

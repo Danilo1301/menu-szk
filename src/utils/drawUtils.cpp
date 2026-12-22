@@ -2,6 +2,7 @@
 
 #include "../fonts/fontManager.h"
 #include "../hooks.h"
+#include "rgbText.h"
 
 #include "aml-psdk/game_sa/engine/MobileMenu.h"
 #include "aml-psdk/game_sa/engine/OS.h"
@@ -103,6 +104,69 @@ static float MeasureGameFont(const std::string& text)
     return FontGetStringWidth(gxt_text, 1, 0);
 }
 
+static void PrintGameText(const std::string& text, float x, float y)
+{
+    snprintf(s_buffer, sizeof(s_buffer), "%s", text.c_str());
+    AsciiToGxtChar(s_buffer, gxt_text);
+    FontPrintString(x, y, gxt_text);
+    RenderFontBuffer();
+}
+
+// texto com tags ~R,G,B~: o jogo nao as entende, entao cada cor e desenhada num pedaco, um depois do outro.
+// Chamar com a fonte do jogo ja configurada
+static void PrintRgbText(const std::vector<RgbSegment>& segments, CVector2D position, GameFontAlignment align, CRGBA baseColor)
+{
+    bool lineBreak = false;
+    for (const auto& segment : segments) lineBreak |= segment.text.find("~n~") != std::string::npos;
+
+    // sem como medir (ou com quebra de linha) nao da para encadear os pedacos: sai tudo na cor base
+    if (FontGetStringWidth == nullptr || lineBreak)
+    {
+        std::string plain;
+        for (const auto& segment : segments) plain += segment.text;
+
+        PrintGameText(plain, position.x, position.y);
+        return;
+    }
+
+    std::vector<float> widths;
+    float totalWidth = 0.0f;
+
+    for (const auto& segment : segments)
+    {
+        snprintf(s_buffer, sizeof(s_buffer), "%s", segment.text.c_str());
+        AsciiToGxtChar(s_buffer, gxt_text);
+        widths.push_back(FontGetStringWidth(gxt_text, 1, 0));
+        totalWidth += widths.back();
+    }
+
+    float x = position.x;
+
+    if (align == GameFontAlignment::ALIGN_CENTER) x -= totalWidth / 2.0f;
+    if (align == GameFontAlignment::ALIGN_RIGHT) x -= totalWidth;
+
+    FontSetOrientation(GameFontAlignment::ALIGN_LEFT);
+
+    for (size_t i = 0; i < segments.size(); i++)
+    {
+        const RgbSegment& segment = segments[i];
+
+        CRGBA color = baseColor;
+
+        if (segment.hasColor)
+        {
+            color.r = segment.r;
+            color.g = segment.g;
+            color.b = segment.b;
+        }
+
+        FontSetColor(&color);
+        PrintGameText(segment.text, x, position.y);
+
+        x += widths[i];
+    }
+}
+
 void DrawUtils::DrawText(const std::string& text, CVector2D position, IFontStyle& fontStyle, bool isTitle)
 {
     position.x = MapWidthToOS(position.x);
@@ -144,11 +208,15 @@ void DrawUtils::DrawText(const std::string& text, CVector2D position, IFontStyle
             return;
     }
 
-    sprintf(s_buffer, "%s", trimmedText.c_str());
-    AsciiToGxtChar(s_buffer, gxt_text);
-    FontPrintString(position.x, position.y, gxt_text);
+    const std::vector<RgbSegment> segments = SplitRgbText(trimmedText);
 
-    RenderFontBuffer();
+    if (segments.size() > 1 || (!segments.empty() && segments[0].hasColor))
+    {
+        PrintRgbText(segments, position, fontStyle.align, color);
+        return;
+    }
+
+    PrintGameText(trimmedText, position.x, position.y);
 }
 
 void DrawUtils::DrawText(std::string text, CVector2D position, CRGBA color)

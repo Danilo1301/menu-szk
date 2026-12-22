@@ -9,6 +9,7 @@
 #include "colorPickerMenu.h"
 #include "fontsMenu.h"
 #include "introductionImage.h"
+#include "layoutOptions.h"
 
 inline QuickConfig* debugOptions = nullptr;
 
@@ -32,6 +33,8 @@ static void CreateMenuDebugOptionsQuickConfig()
     debugOptions->AddBool("draw_swipe_areas", false);
     debugOptions->AddBool("draw_container_boundings", false);
 
+    LayoutOptions::Register(debugOptions);
+
     ScreenDebug::Main->hideInfoMessages = *debugOptions->GetBool(STR_hide_screen_info_messages);
 }
 
@@ -52,6 +55,8 @@ static void CreateMenuDebugOptions()
             auto fontsWindow = CreateFontsMenu();
             fontsWindow->onClose->Add([window]() { window->blocked = false; });
         });
+
+    LayoutOptions::AddAll(window);
 
     {
         auto slider = window->AddSlider("Blip size", &testBlipSize, 1, 500, 0);
@@ -97,12 +102,13 @@ static void CreateMenuDebugOptions()
     window->AddSlider_Internal("Slider", &g_float, 1.0f, 100.0f, 0);
 
     {
-        window->AddButton("~r~(warning) Crash my game",
+        auto item = window->AddButton("~r~Crash my game",
             []()
             {
                 volatile int* ptr = nullptr;
                 *ptr = 123;
             });
+        item->AddIcon(GetMenuAssetPath("icons/warning.png"));
     }
 
     window->onClose->Add([]() { debugOptions->Save(); });

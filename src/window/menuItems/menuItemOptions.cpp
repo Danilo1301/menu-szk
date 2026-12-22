@@ -6,6 +6,7 @@
 #include <functional>
 
 #include "../../container/containerLoader.h"
+#include "optionsArea.h"
 
 MenuItemOptions::MenuItemOptions(Window* window, float optionsWidth) : MenuItem(window)
 {
@@ -209,8 +210,15 @@ OptionsContainers MenuItemOptions::CreateOptionsContainers(Container* root, floa
     containers.value = options->FindChild("value");
     containers.right = options->FindChild("buttonRight");
 
-    // largura total do controle (setas + campo). O campo do valor estica entre as duas setas
-    options->style.width = std::to_string((int)optionsWidth) + "px";
+    // largura total do controle (setas + campo). O campo do valor estica entre as duas setas.
+    // Como ele e alinhado pela direita, diminuir a largura traz a seta esquerda para a direita
+    auto applyWidth = [options, optionsWidth]()
+    {
+        options->style.width = std::to_string((int)OptionsArea::GetWidth(optionsWidth)) + "px";
+    };
+
+    applyWidth();
+    options->onPreUpdateTransform->Add(applyWidth);
 
     return containers;
 }

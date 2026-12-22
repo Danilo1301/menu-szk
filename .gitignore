@@ -405,3 +405,5 @@ libs/**
 security/
 
 .env
+
+private/

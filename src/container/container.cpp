@@ -18,6 +18,7 @@
 #include "../input.h"
 
 #include "../menus/menuDebugOptions.h"
+#include "../window/windowLayout.h"
 
 #include "../hooks.h"
 #include "src/logHelper.h"
@@ -538,6 +539,15 @@ CVector2D Container::GetCurrentSize()
     return currentSize;
 }
 
+CVector2D Container::GetCurrentLogicalSize()
+{
+    // currentSize ja vem com a escala. Quem posiciona filhos precisa do tamanho sem ela, senao ela entra duas vezes
+    const float scaleX = currentScale.x > 0.0001f ? currentScale.x : 1.0f;
+    const float scaleY = currentScale.y > 0.0001f ? currentScale.y : 1.0f;
+
+    return CVector2D(currentSize.x / scaleX, currentSize.y / scaleY);
+}
+
 CVector2D Container::LocalToOther(const CVector2D& position, Container* other)
 {
     CVector2D worldPosition(currentPosition.x + position.x * currentScale.x, currentPosition.y + position.y * currentScale.y);
@@ -571,6 +581,15 @@ bool Container::IsPositionInside(const CVector2D& position)
 {
     bool inside = position.x >= currentPosition.x && position.x <= currentPosition.x + currentSize.x && position.y >= currentPosition.y &&
         position.y <= currentPosition.y + currentSize.y;
+
+    if (inside && hitLowerRightTriangle && currentSize.x > 0.0f && currentSize.y > 0.0f)
+    {
+        // abaixo da diagonal que liga o canto superior direito ao inferior esquerdo
+        const float u = (position.x - currentPosition.x) / currentSize.x;
+        const float v = (position.y - currentPosition.y) / currentSize.y;
+
+        inside = u + v >= 1.0f;
+    }
 
     return inside;
 }
@@ -666,6 +685,15 @@ void Container::HandleOnMove(int trackId)
 
             pos.x += inputTouch->position.x - _dragStartTouchPosition.x;
             pos.y += inputTouch->position.y - _dragStartTouchPosition.y;
+
+            // nas janelas left/top e o centro: no maximo metade dela sai da tela
+            if (isMenuWindow && WindowLayout::KeepOnScreen())
+            {
+                const IResolution screen = DrawUtils::GetBaseResolution();
+
+                pos.x = std::clamp(pos.x, 0.0f, static_cast<float>(screen.width));
+                pos.y = std::clamp(pos.y, 0.0f, static_cast<float>(screen.height));
+            }
 
             SetRelativePosition(pos.x, pos.y);
         }

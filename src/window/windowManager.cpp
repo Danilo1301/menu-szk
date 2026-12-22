@@ -42,6 +42,12 @@ void WindowManager::SetToCloseWindow(Window* window)
     WindowsToClose.push_back(window);
 }
 
+void WindowManager::ApplyScaleToAll(float scaleX, float scaleY, Window* except)
+{
+    for (Window* window : Windows)
+        if (window != except) window->ApplyScale(scaleX, scaleY);
+}
+
 void WindowManager::CloseRequestedWindows()
 {
     for (Window* window : WindowsToClose)

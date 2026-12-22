@@ -12,6 +12,8 @@
 #include "mod/logger.h"
 #include "src/container/container.h"
 #include "src/menus/colorPickerMenu.h"
+#include "titleBar.h"
+#include "windowLayout.h"
 #include "windowManager.h"
 #include <functional>
 #include <stdio.h>
@@ -74,21 +76,20 @@ void Window::Init(float x, float y)
         container->hideWhenPaused = true;
         container->canBlockTouchEvents = true;
         container->canDrag = true;
+        container->isMenuWindow = true;
 
         container->onPreUpdateTransform->Add([this]() { UpdateMenuTransform(); });
 
         _title->onPostUpdateTransform->Add([this]() { _title->style.imageColor = windowColor; });
         _title->text = title;
         _title->isTitle = true;
-        _subTitle->text = subTitle;
 
-        // sem subtitulo: esconde a barra e sobe o conteudo o mesmo tanto
-        if (subTitle.empty())
-        {
-            _content->style.margin.top -= CSSValue::StaticParse(_subTitle->style.height, 0);
-            _subTitle->style.height = "0px";
-            _subTitle->visible = false;
-        }
+        _subTitleHeight = CSSValue::StaticParse(_subTitle->style.height, 0);
+        _subTitleFont = _subTitle->fontStyle;
+        _subTitleAlign = _subTitle->style.textHorizontalAlign;
+        _subTitleOffsetX = _subTitle->style.textOffset.x;
+
+        ApplyTitleBarMode();
 
         //_content->drawBoundings = true;
     }
@@ -163,16 +164,24 @@ void Window::Init(float x, float y)
             });
     }
 
+    CreateResizeHandle();
+
     PlayFadeIn();
 
     const CVector2D startPosition = windowStartPosition;
     const CVector2D endPosition = CVector2D(x, y);
     const CVector2D startScale(0.0f, 0.0f);
-    const CVector2D endScale(1.0f, 1.0f);
+    const CVector2D endScale(WindowLayout::ScaleX(), WindowLayout::ScaleY());
     const float startOpacity = 0.0f;
     const float endOpacity = 1.0f;
     const int duration = 500;
-    const auto onComplete = [this]() {};
+    const auto onComplete = [this]()
+    {
+        _introDone = true;
+
+        // o tamanho pode ter mudado durante a animacao
+        ApplyScale(WindowLayout::ScaleX(), WindowLayout::ScaleY());
+    };
 
     _container->style.opacity = 0;
     _container->style.scale = startScale;
@@ -265,8 +274,42 @@ void Window::RemoveItems()
     items.clear();
 }
 
+void Window::ApplyTitleBarMode()
+{
+    const bool titleInBlack = TitleBar::GetMode() == TitleBar::InBlackArea;
+    const bool showBlueBar = !titleInBlack;
+    // sem subtitulo a parte preta so aparece se for receber o titulo
+    const bool showBlackBar = titleInBlack || !subTitle.empty();
+
+    _title->visible = showBlueBar;
+    _subTitle->visible = showBlackBar;
+
+    _subTitle->text = titleInBlack ? title : subTitle;
+    _subTitle->isTitle = titleInBlack;
+    _subTitle->fontStyle = _subTitleFont;
+    _subTitle->style.textHorizontalAlign = _subTitleAlign;
+    _subTitle->style.textOffset.x = _subTitleOffsetX;
+
+    if (titleInBlack)
+    {
+        _subTitle->fontStyle.size = TitleBar::GetFontSize();
+        _subTitle->fontStyle.align = GameFontAlignment::ALIGN_CENTER;
+        _subTitle->style.textHorizontalAlign = HorizontalAlign::Middle;
+        _subTitle->style.textOffset.x = 0.0f;
+    }
+
+    const float titleHeight = showBlueBar ? CSSValue::StaticParse(_title->style.height, 0) : 0.0f;
+    const float subtitleHeight = showBlackBar ? _subTitleHeight : 0.0f;
+
+    _subTitle->style.top = std::to_string(titleHeight) + "px";
+    _subTitle->style.height = std::to_string(subtitleHeight) + "px";
+    _content->style.margin.top = titleHeight + subtitleHeight;
+}
+
 void Window::UpdateMenuTransform()
 {
+    ProcessResize();
+
     bool containerIsBlocked = _container->block != IBlockType::None;
     // true
 
@@ -280,8 +323,8 @@ void Window::UpdateMenuTransform()
     const int firstItem = currentPage * maxItemsPerPage;
     const int lastItem = firstItem + maxItemsPerPage;
 
-    const float titleHeight = CSSValue::StaticParse(_title->style.height, 0);
-    const float subtitleHeight = CSSValue::StaticParse(_subTitle->style.height, 0);
+    // todo frame, para a troca no Debug Options valer na hora em todas as janelas abertas
+    ApplyTitleBarMode();
 
     float itemY = 0;
 
@@ -300,13 +343,23 @@ void Window::UpdateMenuTransform()
         itemContainer->visible = true;
         itemContainer->SetRelativePosition(0, itemY);
 
-        float itemHeight = itemContainer->GetCurrentSize().y;
+        float itemHeight = itemContainer->GetCurrentLogicalSize().y;
         // float itemHeight = 100;
 
         itemY += itemHeight;
     }
 
-    _container->style.height = std::to_string(titleHeight + subtitleHeight + itemY) + "px";
+    // o margin.top do conteudo e a altura do cabecalho (aba azul + parte preta)
+    _contentHeight = _content->style.margin.top + itemY;
+
+    // triangulo dentro da janela: linha extra no rodape, com altura fixa na tela (por isso dividida pela escala).
+    // Na abertura/fechamento usa a escala final, senao a linha explode com a escala perto de 0
+    const float scaleY = _introDone && !_closing ? _container->style.scale.y : WindowLayout::ScaleY();
+    const float footer = WindowLayout::FooterHeight() / std::max(scaleY, WindowLayout::MIN_SCALE / 100.0f);
+
+    _container->style.height = std::to_string(_contentHeight + footer) + "px";
+
+    UpdateResizeHandle();
 
     //
 
@@ -335,6 +388,8 @@ bool Window::NavigatePage(int add)
 
 void Window::Close_Internal()
 {
+    _closing = true;
+
     // auto startPos = GetContainer()->style.localPosition;
     auto startPos = CVector2D(500, 500);
 
@@ -346,7 +401,7 @@ void Window::Close_Internal()
 
     const CVector2D startPosition = _container->GetCenterPosition();
     const CVector2D endPosition = CVector2D(0, 0);
-    const CVector2D startScale(1.0f, 1.0f);
+    const CVector2D startScale = _container->style.scale;
     const CVector2D endScale(0.0f, 0.0f);
     const float startOpacity = 1.0f;
     const float endOpacity = 0.0f;

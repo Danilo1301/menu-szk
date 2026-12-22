@@ -35,7 +35,10 @@ Slider::Slider(Container *container, float *ptr, float minValue, float maxValue,
     area->onPreUpdateTransform->Add(
         [this, area, handler]()
         {
-            float width = area->GetCurrentSize().x;
+            // largura sem a escala da janela: o toque e o handler usam coordenadas locais
+            float width = area->GetCurrentLogicalSize().x;
+
+            if (width <= 0.0f) return;
 
             _areaWidth = width;
 

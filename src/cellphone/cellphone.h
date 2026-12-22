@@ -24,6 +24,7 @@ class Cellphone
     std::vector<CellphoneItem> _items;
 
     int _page = 0;
+    bool _animating = false;   // abrindo ou fechando: a animacao manda no layout
 
     void UpdatePage();
 
@@ -39,4 +40,7 @@ class Cellphone
     void SetVisible(bool visible);
     void FadeIn();
     void FadeOut();
+
+    // aplica o tamanho/posicao do Menu Debug Options (se o celular estiver aberto)
+    void ApplyUserLayout();
 };

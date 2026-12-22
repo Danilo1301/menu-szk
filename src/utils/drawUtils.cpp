@@ -1,5 +1,6 @@
 #include "drawUtils.h"
 
+#include "../fonts/fontManager.h"
 #include "../hooks.h"
 
 #include "aml-psdk/game_sa/engine/MobileMenu.h"
@@ -67,7 +68,42 @@ void DrawUtils::DrawRect(CVector2D position, CVector2D size, CRGBA color)
     DrawRect_original(rect, color);
 }
 
-void DrawUtils::DrawText(const std::string& text, CVector2D position, IFontStyle& fontStyle)
+// largura que o texto teria na fonte do jogo (0 = desconhecida). Chamar com a fonte do jogo ja configurada
+static float MeasureGameFont(const std::string& text)
+{
+    if (FontGetStringWidth == nullptr || text.find("~n~") != std::string::npos) return 0.0f;
+
+    // a fonte do jogo le 1 byte por letra: tira as tags ~R,G,B~ e troca cada letra acentuada por "a"
+    std::string plain;
+
+    for (size_t i = 0; i < text.size(); i++)
+    {
+        const unsigned char c = (unsigned char)text[i];
+
+        if (c == '~')
+        {
+            const size_t close = text.find('~', i + 1);
+
+            if (close != std::string::npos)
+            {
+                const std::string tag = text.substr(i, close - i + 1);
+                if (tag.find(',') == std::string::npos) plain += tag;
+                i = close;
+                continue;
+            }
+        }
+
+        if (c < 0x80) plain += (char)c;
+        else if (c >= 0xC0) plain += 'a';
+    }
+
+    snprintf(s_buffer, sizeof(s_buffer), "%s", plain.c_str());
+    AsciiToGxtChar(s_buffer, gxt_text);
+
+    return FontGetStringWidth(gxt_text, 1, 0);
+}
+
+void DrawUtils::DrawText(const std::string& text, CVector2D position, IFontStyle& fontStyle, bool isTitle)
 {
     position.x = MapWidthToOS(position.x);
     position.y = MapHeightToOS(position.y);
@@ -96,6 +132,17 @@ void DrawUtils::DrawText(const std::string& text, CVector2D position, IFontStyle
     std::string trimmedText = text;
 
     while (!trimmedText.empty() && trimmedText.back() == ' ') { trimmedText.pop_back(); }
+
+    // fonte TTF escolhida pelo usuario. Draw devolve false em textos que so a fonte do jogo sabe desenhar
+    if (FontManager::IsActive())
+    {
+        const bool* fit = FontManager::FitWidthPtr();
+        const float gameWidth = fit && *fit ? MeasureGameFont(trimmedText) : 0.0f;
+        const float middleY = position.y + MapHeightToOS(lineHeight * fontStyle.scale.y) / 2;
+
+        if (FontManager::Draw(trimmedText, position.x, middleY, fontStyle, osResolution.width, osResolution.height, gameWidth, isTitle))
+            return;
+    }
 
     sprintf(s_buffer, "%s", trimmedText.c_str());
     AsciiToGxtChar(s_buffer, gxt_text);

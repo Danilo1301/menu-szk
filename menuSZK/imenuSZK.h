@@ -6,7 +6,6 @@
 #include "aml-psdk/gta_base/RGBA.h"
 #include "aml-psdk/gta_base/Vector.h"
 #include "aml-psdk/renderware/RwTexture.h"
-#include "mod/logger.h"
 
 #include <functional>
 #include <string>
@@ -69,7 +68,7 @@ struct IFontStyle
 {
     CRGBA color = CRGBA(255, 255, 255);
     float size = 1.0f;
-    CVector2D scale = CVector2D(1, 1);
+    CVector2D scale = CVector2D(1.2, 1);
     float opacity = 1.0f;
     GameFontAlignment align = GameFontAlignment::ALIGN_CENTER;
     GameFontStyle style = GameFontStyle::FONT_SUBTITLES;
@@ -223,7 +222,7 @@ struct IWindow
     virtual IMenuItem* AddCheckbox(const std::string& text, bool* pValue) = 0;
     virtual IMenuItem* AddFloatOptions(const std::string& text, float* pValue, float min, float max, float step) = 0;
     virtual IMenuItem* AddIntOptions(const std::string& text, int* pValue, int min, int max, int step) = 0;
-    virtual IMenuItem* AddOptions(const std::string& text, float optionsWidth = 450.0f) = 0;
+    virtual IMenuItem* AddOptions(const std::string& text, float optionsWidth = 300.0f) = 0;
     virtual IMenuItem* AddItem(const std::string& text) = 0;
     virtual IMenuItem* AddButton(const std::string& text, std::function<void()> onClick) = 0;
     virtual IMenuItem* AddSlider(const std::string& text, float* pValue, float minValue, float maxValue, int decimals) = 0;

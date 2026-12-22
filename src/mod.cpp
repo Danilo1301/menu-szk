@@ -7,6 +7,7 @@
 #include "config.h"
 #include "container/container.h"
 #include "creditsMessage/creditsMessage.h"
+#include "fonts/fontManager.h"
 #include "globals.h"
 #include "infoMessage/infoMessage.h"
 #include "input.h"
@@ -14,6 +15,7 @@
 #include "localization/localization.h"
 #include "menuSZK/imenuSZK.h"
 #include "menuSZK.h"
+#include "menus/cleoMigration.h"
 #include "menus/introductionImage.h"
 #include "menus/languageMenu.h"
 #include "menus/menuDebugOptions.h"
@@ -105,7 +107,7 @@ void Mod::OnPreload()
 
     bottomPanel->AddItem("Language", languageIcon, [] { CreateChangeLanguageMenu(); });
     bottomPanel->AddItem("Cellphone", cellphoneIcon, [] { Cellphone::ScriptsCellphone->FadeIn(); });
-    bottomPanel->AddItem("Scripts", scriptsIcon, [] {});
+    //bottomPanel->AddItem("Scripts", scriptsIcon, [] {});
 
     //
 
@@ -115,6 +117,7 @@ void Mod::OnPreload()
 
     CreateMenuSettingsQuickConfig();
     CreateMenuDebugOptionsQuickConfig();
+    FontManager::Init(aml->GetJNIEnvironment());
 
     //
 }
@@ -161,7 +164,16 @@ void Mod::OnLoad()
 
     //if (!WebServer::Joined) { LOGW("Failed to connect to server"); }
 
-    ScreenDebug::Main->AddLine("MenuSZK initialized. v" + VersionText, ScreenLogType::Special, VERY_LONG_TIME_MS);
+#ifdef AML32
+    const std::string archText = " (32 bits)";
+#else
+    const std::string archText = " (64 bits)";
+#endif
+
+    std::string versionText = modinfo->VersionString();
+
+    ScreenDebug::Main->AddLine("MenuSZK initialized. v" + versionText + archText, ScreenLogType::Special, VERY_LONG_TIME_MS);
+
     ScreenDebug::Main->AddLine("AML version: " + g_probableAmlVersion, ScreenLogType::Special, VERY_LONG_TIME_MS);
     ScreenDebug::Main->AddLine("Language: " + Localization::currentLanguage, ScreenLogType::Special, VERY_LONG_TIME_MS);
 
@@ -248,6 +260,24 @@ void Mod::SetupOnPlayerReady()
             menuSZK->onPlayerReady->Emit();
 
             SetTimeout([]() { CreateIntroduction(); }, 3000);
+
+#ifdef AML64
+            // counted here instead of SetTimeout so the window is created on the game thread
+            menuSZK->onScriptProcess->AddUntil(
+                [elapsed = 0u](unsigned int dt) mutable
+                {
+                    elapsed += dt;
+
+                    if (elapsed < 3500) return true;
+
+                    // the introduction covers the whole screen, wait for the player to close it
+                    if (Container::MainContainer->FindChild("intro")) return true;
+
+                    CreateCleoMigrationWindow();
+
+                    return false;
+                });
+#endif
 
             return false;
         });

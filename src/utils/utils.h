@@ -159,62 +159,29 @@ inline void PrintFileContent(const std::string& path)
 
 inline std::string g_probableAmlVersion = "unknown";
 
+inline std::string GetModVersion(const char* targetGUID)
+{
+    struct ModSearch
+    {
+        const char* guid;
+        std::string version;
+    };
+
+    ModSearch search = { targetGUID, "" };
+    if (!aml || !targetGUID) return search.version;
+
+    aml->ListMods(
+        [](const char* guid, const char* version, void* data)
+        {
+            ModSearch* search = static_cast<ModSearch*>(data);
+            if (strcmp(guid, search->guid) == 0) search->version = version;
+        },
+        &search);
+
+    return search.version;
+}
+
 inline std::string FindAMLVersion()
 {
-    const char* guid = "net.rusjj.aml";
-
-    static const char* versions[] = { "1.4.1.0",
-        "1.4.1",
-        "1.4.0.0",
-        "1.4.0",
-        "1.3.0.0",
-        "1.3.0",
-        "1.2.3.0",
-        "1.2.3",
-        "1.2.2.0",
-        "1.2.2",
-        "1.2.1.0",
-        "1.2.1",
-        "1.2.0.0",
-        "1.2",
-        "1.0.4.0",
-        "1.0.4",
-        "1.0.2.1",
-        "1.0.2",
-        "1.0.1.0",
-        "1.0.1",
-        "1.0.0.6",
-        "1.0.0.5",
-        "1.0.0.4",
-        "1.0.0.0",
-        "1.0.0",
-        "1.0" };
-
-    for (const char* version : versions)
-    {
-        if (aml->HasModOfVersion(guid, version)) return version;
-    }
-
-    static const char* minimumVersions[] = { "1.4.1",
-        "1.4.0",
-        "1.3.0",
-        "1.2.3",
-        "1.2.2",
-        "1.2.1",
-        "1.2",
-        "1.0.4",
-        "1.0.2.1",
-        "1.0.2",
-        "1.0.1",
-        "1.0.0.6",
-        "1.0.0.5",
-        "1.0.0.4",
-        "1.0.0" };
-
-    for (const char* version : minimumVersions)
-    {
-        if (aml->HasModOfBiggerVersion(guid, version)) return std::string(version) + " or bigger";
-    }
-
-    return "";
+    return GetModVersion("net.rusjj.aml");
 }

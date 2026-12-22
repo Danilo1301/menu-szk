@@ -1,0 +1,2 @@
+Coloque aqui os arquivos de fonte (.ttf, .otf ou .ttc).
+No jogo: celular > Menu Debug Options > Fontes. A lista e lida cada vez que a janela abre.

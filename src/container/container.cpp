@@ -233,7 +233,7 @@ void Container::Draw()
         newFontStyle.scale = CVector2D(currentScale.x, currentScale.y);
         newFontStyle.opacity = currentOpacity;
 
-        DrawUtils::DrawText(text, textPosition, newFontStyle);
+        DrawUtils::DrawText(text, textPosition, newFontStyle, isTitle);
     }
 
     if (drawBoundings || *debugOptions->GetBool("draw_container_boundings")) { DrawBoundings(); }

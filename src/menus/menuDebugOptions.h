@@ -7,6 +7,7 @@
 #include "../audio/audioUtils.h"
 #include "../radarBlip//radarBlip.h"
 #include "colorPickerMenu.h"
+#include "fontsMenu.h"
 #include "introductionImage.h"
 
 inline QuickConfig* debugOptions = nullptr;
@@ -42,6 +43,15 @@ static void CreateMenuDebugOptions()
     auto window = WindowManager::CreateWindow(500, 500, "Debug Options", "", 800.0f);
 
     window->AddButton("CreateIntroduction", []() { CreateIntroduction(); });
+
+    window->AddButton(Localization::Get("fonts_title"),
+        [window]()
+        {
+            window->blocked = true;
+
+            auto fontsWindow = CreateFontsMenu();
+            fontsWindow->onClose->Add([window]() { window->blocked = false; });
+        });
 
     {
         auto slider = window->AddSlider("Blip size", &testBlipSize, 1, 500, 0);

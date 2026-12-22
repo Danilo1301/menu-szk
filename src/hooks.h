@@ -25,6 +25,7 @@ inline void (*FontSetDropShadowPosition)(char);
 inline void (*FontSetEdge)(char);
 inline void (*FontSetDropColor)(CRGBA*);
 inline void (*FontPrintString)(float, float, unsigned short*);
+inline float (*FontGetStringWidth)(unsigned short*, unsigned char, unsigned char) = nullptr;
 inline void (*AsciiToGxtChar)(const char* txt, unsigned short* ret);
 inline void (*RenderFontBuffer)(void);
 inline void (*CSprite2d_DrawSprite)(CSprite2d*, CRect const&, CRGBA const&);

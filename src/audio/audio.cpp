@@ -6,9 +6,14 @@
 #include "soundSystem/CAudioStream.h"
 #include "soundSystem/CSoundSystem.h"
 
-Audio::Audio(std::string filePath, bool in3D) { LoadFromSource(filePath, in3D); }
+Audio::Audio(std::string filePath, bool in3D)
+{
+    LoadFromSource(filePath, in3D);
+}
 
-Audio::~Audio() {}
+Audio::~Audio()
+{
+}
 
 void Audio::LoadFromSource(std::string src, bool in3d)
 {
@@ -18,7 +23,7 @@ void Audio::LoadFromSource(std::string src, bool in3d)
 
     if (!BASS)
     {
-        LOGE("~r~Cant load audio. BASS was not loaded!", src.c_str());
+        LOGE("~r~Cant load audio. libBASSMod was not found!", src.c_str());
         return;
     }
 
@@ -30,10 +35,7 @@ void Audio::LoadFromSource(std::string src, bool in3d)
 
     stream = soundsys->LoadStream(src.c_str(), in3d);
 
-    if (stream)
-    {
-        LOGI("~g~Audio loaded!");
-    }
+    if (stream) { LOGI("~g~Audio loaded!"); }
     else
     {
         LOGE("~r~Could not load audio file: %s", src.c_str());
@@ -42,83 +44,77 @@ void Audio::LoadFromSource(std::string src, bool in3d)
 
 void Audio::DestroyStream()
 {
-    if (stream == nullptr)
-        return;
+    if (stream == nullptr) return;
 
     soundsys->UnloadStream(stream);
     stream = nullptr;
 }
 
-C3DAudioStream *Audio::Get3DStream()
+C3DAudioStream* Audio::Get3DStream()
 {
-    if (!is3D)
-        return nullptr;
+    if (!is3D) return nullptr;
 
-    return (C3DAudioStream *)stream;
+    return (C3DAudioStream*)stream;
 }
 
 void Audio::Play()
 {
-    if (!Loaded())
-        return;
+    if (!Loaded()) return;
 
     stream->Play();
 }
 
 void Audio::Stop()
 {
-    if (!Loaded())
-        return;
+    if (!Loaded()) return;
 
     stream->Stop();
 }
 
 void Audio::SetLoop(bool loop)
 {
-    if (!Loaded())
-        return;
+    if (!Loaded()) return;
 
     stream->Loop(loop);
 }
 
 bool Audio::Finished()
 {
-    if (!Loaded())
-        return true;
+    if (!Loaded()) return true;
 
     return stream->finished;
 }
 
 bool Audio::Loaded()
 {
-    if (stream == nullptr)
-        return false;
+    if (stream == nullptr) return false;
     return stream->OK;
 }
 
-bool Audio::Is3D() { return is3D; }
+bool Audio::Is3D()
+{
+    return is3D;
+}
 
-void Audio::AttachToCPlaceable(CPlaceable *ptr)
+void Audio::AttachToCPlaceable(CPlaceable* ptr)
 {
     auto stream = Get3DStream();
-    if (!stream)
-        return;
+    if (!stream) return;
 
-    auto vehicle = (CPlaceable *)ptr;
+    auto vehicle = (CPlaceable*)ptr;
 
     stream->Link(vehicle);
 }
 
 void Audio::SetVolume(float volume)
 {
-    if (stream == nullptr)
-        return;
+    if (stream == nullptr) return;
     stream->SetVolume(volume);
 }
 
-void Audio::PlayOnce(const std::string &filePath)
+void Audio::PlayOnce(const std::string& filePath)
 {
-    static std::unordered_map<std::string, Audio *> cache;
+    static std::unordered_map<std::string, Audio*> cache;
 
     auto it = cache.find(filePath);
 

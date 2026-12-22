@@ -16,8 +16,7 @@
 #include <cstdlib>
 #include <string>
 
-MYMODCFG(com.daniloszk.menuszk_v2, Menu SZK, 2.1.3, DaniloSZK)
-std::string VersionText = modinfo->VersionString();
+MYMODCFG(com.daniloszk.menuszk_v2, Menu SZK v2, MOD_VERSION, DaniloSZK)
 
 ON_GAME_CRASH()
 {

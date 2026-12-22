@@ -49,6 +49,8 @@ private:
     int _priority = 0;
 
 public:
+    bool isTitle = false;   // desenha o texto com a fonte dos titulos
+
     Container(std::string tag);
     ~Container();
 

@@ -2,21 +2,29 @@ LOCAL_PATH := $(call my-dir)
 
 include $(CLEAR_VARS)
 
+MOD_VERSION := $(strip $(file <$(LOCAL_PATH)/version.txt))
+
+LOCAL_CPPFLAGS += -DMOD_VERSION=$(MOD_VERSION)
+
 LOCAL_CPP_EXTENSION := .cpp .cc
 
 ifeq ($(TARGET_ARCH_ABI), armeabi-v7a)
     LOCAL_MODULE := MenuSZK_v2
 else
-    LOCAL_MODULE := MenuSZK_64
+    LOCAL_MODULE := MenuSZK_v2_64
     LOCAL_CXXFLAGS += -DAML64
 endif
 
-
 rwildcard = $(foreach d,$(wildcard $(1)/*),$(call rwildcard,$(d),$(2)) $(filter $(subst *,%,$(2)),$(d)))
 
-LOCAL_SRC_FILES := $(call rwildcard,mod,*.cpp)
-LOCAL_SRC_FILES += $(call rwildcard,src,*.cpp)
-LOCAL_SRC_FILES += $(call rwildcard,json,*.cpp)
+# src/ (recursivo) + aml/mod/ + include/json/ (recursivo)
+LOCAL_SRC_FILES := $(patsubst $(LOCAL_PATH)/%,%, \
+    $(call rwildcard,$(LOCAL_PATH)/src,*.cpp) \
+    $(wildcard $(LOCAL_PATH)/aml/mod/*.cpp) \
+    $(call rwildcard,$(LOCAL_PATH)/include/json,*.cpp) \
+)
+
+LOCAL_C_INCLUDES += $(LOCAL_PATH) $(LOCAL_PATH)/include $(LOCAL_PATH)/aml
 
 # $(info ==================== SOURCE FILES ====================)
 # $(foreach file,$(LOCAL_SRC_FILES),$(info $(file)))

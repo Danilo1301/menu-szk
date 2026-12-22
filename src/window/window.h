@@ -40,7 +40,7 @@ public:
 
     MenuItem* AddItemDefault();
     MenuItemCheckbox* AddCheckbox_Internal(std::string text, bool* ptr);
-    MenuItemOptions* AddOptions_Internal(std::string text, float optionsWidth = 450.0f);
+    MenuItemOptions* AddOptions_Internal(std::string text, float optionsWidth = 300.0f);
     MenuItemOptions* AddIntOptions_Internal(std::string text, int* ptr, int min, int max, int step);
     MenuItemOptions* AddFloatOptions_Internal(std::string text, float* ptr, float min, float max, float step);
     MenuItem* AddItem_Internal(std::string text);

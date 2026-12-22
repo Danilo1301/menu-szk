@@ -145,8 +145,8 @@ void MenuItemOptions::SetFloat(float* value, float min, float max, float step)
 
 void MenuItemOptions::UpdateVisuals(bool leftState, bool rightState)
 {
-    auto leftPng = leftState ? GetMenuAssetPath("menu/button_left.png") : GetMenuAssetPath("menu/button_left_off.png");
-    auto rightPng = rightState ? GetMenuAssetPath("menu/button_right.png") : GetMenuAssetPath("menu/button_right_off.png");
+    auto leftPng = leftState ? GetMenuAssetPath("menu/options_button_left.png") : GetMenuAssetPath("menu/options_button_left_off.png");
+    auto rightPng = rightState ? GetMenuAssetPath("menu/options_button_right.png") : GetMenuAssetPath("menu/options_button_right_off.png");
 
     containers.left->style.backgroundImage = leftPng;
     containers.right->style.backgroundImage = rightPng;
@@ -208,6 +208,9 @@ OptionsContainers MenuItemOptions::CreateOptionsContainers(Container* root, floa
     containers.left = options->FindChild("buttonLeft");
     containers.value = options->FindChild("value");
     containers.right = options->FindChild("buttonRight");
+
+    // largura total do controle (setas + campo). O campo do valor estica entre as duas setas
+    options->style.width = std::to_string((int)optionsWidth) + "px";
 
     return containers;
 }

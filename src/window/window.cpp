@@ -79,7 +79,16 @@ void Window::Init(float x, float y)
 
         _title->onPostUpdateTransform->Add([this]() { _title->style.imageColor = windowColor; });
         _title->text = title;
+        _title->isTitle = true;
         _subTitle->text = subTitle;
+
+        // sem subtitulo: esconde a barra e sobe o conteudo o mesmo tanto
+        if (subTitle.empty())
+        {
+            _content->style.margin.top -= CSSValue::StaticParse(_subTitle->style.height, 0);
+            _subTitle->style.height = "0px";
+            _subTitle->visible = false;
+        }
 
         //_content->drawBoundings = true;
     }

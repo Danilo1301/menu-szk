@@ -28,7 +28,7 @@ public:
     static void DrawRect_original(CRect rect, CRGBA color);
     static void DrawRect(CVector2D position, CVector2D size, CRGBA color);
 
-    static void DrawText(const std::string& text, CVector2D position, IFontStyle& fontStyle);
+    static void DrawText(const std::string& text, CVector2D position, IFontStyle& fontStyle, bool isTitle = false);
     static void DrawText(std::string text, CVector2D position, CRGBA color);
 
     static void DrawSprite_original(CSprite2d* sprite, CRect rect, CRGBA color);

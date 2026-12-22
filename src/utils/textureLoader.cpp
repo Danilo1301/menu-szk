@@ -4,7 +4,7 @@
 
 #define STB_IMAGE_IMPLEMENTATION
 #define STB_IMAGE_WRITE_IMPLEMENTATION
-#include "external_libs/stb/stb_image.h"
+#include "stb/stb_image.h"
 // #include "stb/stb_image_write.h"
 
 #include <aml-psdk/game_sa/plugin.h>
@@ -12,14 +12,14 @@
 #include <aml-psdk/renderware/RwRaster.h>
 #include <aml-psdk/renderware/RwTexture.h>
 
-std::map<std::string, RwTexture *> g_texturesCache;
+std::map<std::string, RwTexture*> g_texturesCache;
 
-RwTexture *LoadRwTextureFromFile(std::string file, std::string textureName, bool flipHorizontal, CRGBA replaceColor)
+RwTexture* LoadRwTextureFromFile(std::string file, std::string textureName, bool flipHorizontal, CRGBA replaceColor)
 {
     logger->Info("Loading texture: %s", file.c_str());
 
     int width, height, channels;
-    unsigned char *data = stbi_load(file.c_str(), &width, &height, &channels, STBI_rgb_alpha);
+    unsigned char* data = stbi_load(file.c_str(), &width, &height, &channels, STBI_rgb_alpha);
 
     if (!data)
     {
@@ -27,7 +27,7 @@ RwTexture *LoadRwTextureFromFile(std::string file, std::string textureName, bool
         return nullptr;
     }
 
-    RwRaster *raster = RwRasterCreate(width, height, 32, (RwInt32)rwRASTERTYPETEXTURE | (RwInt32)rwRASTERFORMAT8888);
+    RwRaster* raster = RwRasterCreate(width, height, 32, (RwInt32)rwRASTERTYPETEXTURE | (RwInt32)rwRASTERFORMAT8888);
 
     if (!raster)
     {
@@ -36,7 +36,7 @@ RwTexture *LoadRwTextureFromFile(std::string file, std::string textureName, bool
         return nullptr;
     }
 
-    RwUInt8 *rasterPixels = (RwUInt8 *)RwRasterLock(raster, 0, rwRASTERLOCKWRITE);
+    RwUInt8* rasterPixels = (RwUInt8*)RwRasterLock(raster, 0, rwRASTERLOCKWRITE);
 
     if (!rasterPixels)
     {
@@ -61,8 +61,8 @@ RwTexture *LoadRwTextureFromFile(std::string file, std::string textureName, bool
             unsigned char a = data[sourceIndex + 3];
 
             // Verifica se o pixel é cinza.
-            int minChannel = std::min({r, g, b});
-            int maxChannel = std::max({r, g, b});
+            int minChannel = std::min({ r, g, b });
+            int maxChannel = std::max({ r, g, b });
 
             bool isGray = (maxChannel - minChannel) <= 5;
             bool shouldReplace = isGray && (replaceColor.r != 255 || replaceColor.g != 255 || replaceColor.b != 255);
@@ -85,7 +85,7 @@ RwTexture *LoadRwTextureFromFile(std::string file, std::string textureName, bool
 
     RwRasterUnlock(raster);
 
-    RwTexture *texture = RwTextureCreate(raster);
+    RwTexture* texture = RwTextureCreate(raster);
 
     if (!texture)
     {
@@ -105,18 +105,15 @@ RwTexture *LoadRwTextureFromFile(std::string file, std::string textureName, bool
     return texture;
 }
 
-RwTexture *LoadRwTextureFromFileAndCache(
-    std::string file, std::string textureName, bool flipHorizontal, CRGBA replaceColor)
+RwTexture* LoadRwTextureFromFileAndCache(std::string file, std::string textureName, bool flipHorizontal, CRGBA replaceColor)
 {
     auto it = g_texturesCache.find(file);
 
-    if (it != g_texturesCache.end())
-        return it->second;
+    if (it != g_texturesCache.end()) return it->second;
 
-    RwTexture *texture = LoadRwTextureFromFile(file, textureName, flipHorizontal, replaceColor);
+    RwTexture* texture = LoadRwTextureFromFile(file, textureName, flipHorizontal, replaceColor);
 
-    if (texture)
-        g_texturesCache[file] = texture;
+    if (texture) g_texturesCache[file] = texture;
 
     logger->Info("Textures cached: %d", g_texturesCache.size());
 
@@ -125,7 +122,10 @@ RwTexture *LoadRwTextureFromFileAndCache(
 
 std::vector<std::function<void()>> _callbacks;
 
-bool CanCreateTextures() { return g_framesDrawn > 0; }
+bool CanCreateTextures()
+{
+    return g_framesDrawn > 0;
+}
 
 void ExecuteWhenTexturesCanBeCreated(std::function<void()> fn)
 {
@@ -143,6 +143,5 @@ void ProcessTexturesCallbacks()
     auto callbacksCopy = _callbacks;
     _callbacks.clear();
 
-    for (auto &callback : callbacksCopy)
-        callback();
+    for (auto& callback : callbacksCopy) callback();
 }

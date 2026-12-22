@@ -56,7 +56,7 @@ public:
 
     void Close_Internal();
 
-    Container* GetContainer();
+    Container* GetContainer() override;
     Container* GetContentContainer();
 
 public:

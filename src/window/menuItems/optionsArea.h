@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-// Largura da area do seletor de valores (o retangulo com as setas < valor >), escolhida no Menu Debug Options.
+// Largura da area do seletor de valores (o retangulo com as setas < valor >), escolhida no Menu Options.
 namespace OptionsArea
 {
 // em % da largura que cada seletor pediu

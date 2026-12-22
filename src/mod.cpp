@@ -19,6 +19,7 @@
 #include "menus/introductionImage.h"
 #include "menus/languageMenu.h"
 #include "menus/menuDebugOptions.h"
+#include "menus/menuOptions.h"
 #include "menus/menuSettings.h"
 #include "mod/logger.h"
 #include "pch.h"
@@ -88,6 +89,7 @@ void Mod::OnPreload()
 
     logger->Info("Creating cellphone items...");
 
+    cellphone->AddItem("Menu Options", windowIcon, []() { CreateMenuOptions(); });
     cellphone->AddItem("Menu Debug Options", windowIcon, []() { CreateMenuDebugOptions(); });
 
     cellphone->AddItem("Show keyboard",

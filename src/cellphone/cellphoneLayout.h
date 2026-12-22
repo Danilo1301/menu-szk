@@ -4,7 +4,7 @@
 
 #include "aml-psdk/gta_base/Vector.h"
 
-// Tamanho e posicao do celular (Menu Debug Options > debugOptions.ini). Ponteiros nulos = 100% no centro.
+// Tamanho e posicao do celular (Menu Options > debugOptions.ini). Ponteiros nulos = 100% no centro.
 namespace CellphoneLayout
 {
 inline constexpr float MIN_SCALE = 10.0f;

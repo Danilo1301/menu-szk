@@ -41,6 +41,6 @@ class Cellphone
     void FadeIn();
     void FadeOut();
 
-    // aplica o tamanho/posicao do Menu Debug Options (se o celular estiver aberto)
+    // aplica o tamanho/posicao do Menu Options (se o celular estiver aberto)
     void ApplyUserLayout();
 };

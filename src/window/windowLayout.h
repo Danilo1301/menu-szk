@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <functional>
 
-// Tamanho e posicao das janelas do menu (Menu Debug Options > debugOptions.ini).
+// Tamanho e posicao das janelas do menu (Menu Options > debugOptions.ini).
 // Aqui ficam so os valores; os ponteiros apontam para o QuickConfig (nulos = padrao).
 namespace WindowLayout
 {

@@ -2,12 +2,12 @@
 
 #include "../config.h"
 #include "../utils/quickConfig.h"
+#include "../localization/localization.h"
 #include "../window/windowManager.h"
 
 #include "../audio/audioUtils.h"
 #include "../radarBlip//radarBlip.h"
 #include "colorPickerMenu.h"
-#include "fontsMenu.h"
 #include "introductionImage.h"
 #include "layoutOptions.h"
 
@@ -43,23 +43,12 @@ static void CreateMenuDebugOptions()
     static CRGBA g_color = CRGBA(0, 255, 0);
     static float g_float = 0.75f;
 
-    auto window = WindowManager::CreateWindow(500, 500, "Debug Options", "", 800.0f);
+    auto window = WindowManager::CreateWindow(500, 500, Localization::Get("debug_title"), "", 800.0f);
 
-    window->AddButton("CreateIntroduction", []() { CreateIntroduction(); });
-
-    window->AddButton(Localization::Get("fonts_title"),
-        [window]()
-        {
-            window->blocked = true;
-
-            auto fontsWindow = CreateFontsMenu();
-            fontsWindow->onClose->Add([window]() { window->blocked = false; });
-        });
-
-    LayoutOptions::AddAll(window);
+    window->AddButton(Localization::Get("debug_create_introduction"), []() { CreateIntroduction(); });
 
     {
-        auto slider = window->AddSlider("Blip size", &testBlipSize, 1, 500, 0);
+        auto slider = window->AddSlider(Localization::Get("debug_blip_size"), &testBlipSize, 1, 500, 0);
         slider->onValueChange->Add(
             []()
             {
@@ -69,40 +58,34 @@ static void CreateMenuDebugOptions()
             });
     }
 
-    window->AddCheckbox("draw_swipe_areas", debugOptions->GetBool("draw_swipe_areas"));
+    window->AddCheckbox(Localization::Get("debug_draw_swipe_areas"), debugOptions->GetBool("draw_swipe_areas"));
 
-    window->AddCheckbox("draw_container_boundings", debugOptions->GetBool("draw_container_boundings"));
+    window->AddCheckbox(Localization::Get("debug_draw_container_boundings"), debugOptions->GetBool("draw_container_boundings"));
 
-    {
-        auto checkbox = window->AddCheckbox(STR_hide_screen_info_messages, debugOptions->GetBool(STR_hide_screen_info_messages));
-
-        checkbox->onValueChange->Add([checkbox]() { ScreenDebug::Main->hideInfoMessages = checkbox->GetBoolValue(); });
-    }
-
-    window->AddButton("~y~Clear logs", []() { ScreenDebug::Main->Clear(); });
+    window->AddButton("~y~" + Localization::Get("debug_clear_logs"), []() { ScreenDebug::Main->Clear(); });
 
     {
-        auto item = window->AddButton("Test mp3", []() { PlayTestMp3(); });
+        auto item = window->AddButton(Localization::Get("debug_test_mp3"), []() { PlayTestMp3(); });
         item->AddIcon(GetMenuAssetPath("icons/script.png"));
     }
 
     {
-        auto button = window->AddButton("Choose color",
+        auto button = window->AddButton(Localization::Get("debug_choose_color"),
             [window]()
             {
                 window->blocked = true;
 
-                auto colorPickerWindow = CreateColorPickerMenu("Choose color", &g_color);
+                auto colorPickerWindow = CreateColorPickerMenu(Localization::Get("debug_choose_color"), &g_color);
                 colorPickerWindow->onClose->Add([window]() { window->blocked = false; });
             });
 
         button->AddColorPreview(&g_color);
     }
 
-    window->AddSlider_Internal("Slider", &g_float, 1.0f, 100.0f, 0);
+    window->AddSlider_Internal(Localization::Get("debug_slider"), &g_float, 1.0f, 100.0f, 0);
 
     {
-        auto item = window->AddButton("~r~Crash my game",
+        auto item = window->AddButton("~r~" + Localization::Get("debug_crash"),
             []()
             {
                 volatile int* ptr = nullptr;

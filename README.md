@@ -28,7 +28,7 @@ Na pasta `mods`, apague o `libMenuSZK_64.so` se ele existir. A versão de 64 bit
 - **Painel inferior**: arraste de baixo para cima. Nele ficam os botões "Language" e "Cellphone"
 - **Celular**: toque em "Cellphone". Os mods que usam o MenuSZK colocam os atalhos deles ali
 - **Idioma**: toque em "Language" e escolha. A escolha vale para todos os mods que usam o MenuSZK
-- **Fontes**: no celular, abra "Menu Debug Options" e toque em "Fontes" para trocar a fonte dos textos. Para adicionar uma, coloque o `.ttf` ou `.otf` em `mods/data/menuSZK/fonts`
+- **Fontes**: no celular, abra "Menu Options" e toque em "Fontes" para trocar a fonte dos textos. Para adicionar uma, coloque o `.ttf` ou `.otf` em `mods/data/menuSZK/fonts`
 
 Na versão 64 bits, se houver arquivos CLEO na pasta raiz do jogo, o MenuSZK se oferece para movê-los para `/storage/emulated/0/cleo/sa/`.
 

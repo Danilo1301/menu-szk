@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-// Aparencia do titulo das janelas, escolhida no Menu Debug Options e salva no debugOptions.ini.
+// Aparencia do titulo das janelas, escolhida no Menu Options e salva no debugOptions.ini.
 // Aqui ficam so os valores; quem aplica e Window::ApplyTitleBarMode.
 namespace TitleBar
 {

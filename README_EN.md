@@ -29,7 +29,7 @@ In the `mods` folder, delete `libMenuSZK_64.so` if it is there. The 64-bit versi
 - **Bottom panel**: swipe from bottom to top. It has the "Language" and "Cellphone" buttons
 - **Cellphone**: tap "Cellphone". Mods that use MenuSZK put their shortcuts there
 - **Language**: tap "Language" and pick one. It applies to every mod that uses MenuSZK
-- **Fonts**: in the cellphone, open "Menu Debug Options" and tap "Fonts" to change the text font. To add one, put the `.ttf` or `.otf` in `mods/data/menuSZK/fonts`
+- **Fonts**: in the cellphone, open "Menu Options" and tap "Fonts" to change the text font. To add one, put the `.ttf` or `.otf` in `mods/data/menuSZK/fonts`
 
 On the 64-bit version, if there are CLEO files in the game root folder, MenuSZK offers to move them to `/storage/emulated/0/cleo/sa/`.
 
